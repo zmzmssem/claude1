@@ -1,21 +1,21 @@
 'use client'
 
-import { useRef, useTransition } from 'react'
-import { addTodoAction } from '@/app/actions'
+import { useRef } from 'react'
 
-export default function AddTodoForm() {
+export default function AddTodoForm({ onAdd }: { onAdd: (text: string) => void }) {
   const ref = useRef<HTMLFormElement>(null)
-  const [isPending, startTransition] = useTransition()
 
-  function handleAction(formData: FormData) {
-    startTransition(async () => {
-      await addTodoAction(formData)
-      ref.current?.reset()
-    })
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const data = new FormData(e.currentTarget)
+    const text = (data.get('text') as string)?.trim()
+    if (!text) return
+    onAdd(text)
+    ref.current?.reset()
   }
 
   return (
-    <form ref={ref} action={handleAction} className="flex gap-2">
+    <form ref={ref} onSubmit={handleSubmit} className="flex gap-2">
       <input
         type="text"
         name="text"
@@ -26,14 +26,9 @@ export default function AddTodoForm() {
       />
       <button
         type="submit"
-        disabled={isPending}
-        className="flex items-center gap-1.5 rounded-xl bg-violet-500 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-600 active:scale-95 disabled:opacity-50"
+        className="flex items-center gap-1.5 rounded-xl bg-violet-500 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-600 active:scale-95"
       >
-        {isPending ? (
-          <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-        ) : (
-          <span>추가</span>
-        )}
+        <span>추가</span>
       </button>
     </form>
   )

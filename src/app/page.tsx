@@ -1,9 +1,41 @@
-import { getTodos } from '@/lib/todos'
-import { toggleTodoAction, deleteTodoAction } from '@/app/actions'
+'use client'
+
+import { useState, useEffect } from 'react'
+import type { Todo } from '@/lib/todos'
 import AddTodoForm from '@/app/components/AddTodoForm'
 
 export default function Home() {
-  const todos = getTodos()
+  const [todos, setTodos] = useState<Todo[]>([])
+
+  useEffect(() => {
+    const saved = localStorage.getItem('todos')
+    if (saved) setTodos(JSON.parse(saved))
+  }, [])
+
+  function save(next: Todo[]) {
+    setTodos(next)
+    localStorage.setItem('todos', JSON.stringify(next))
+  }
+
+  function addTodo(text: string) {
+    save([
+      { id: crypto.randomUUID(), text, completed: false, createdAt: Date.now() },
+      ...todos,
+    ])
+  }
+
+  function toggleTodo(id: string) {
+    save(todos.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t)))
+  }
+
+  function deleteTodo(id: string) {
+    save(todos.filter((t) => t.id !== id))
+  }
+
+  function clearCompleted() {
+    save(todos.filter((t) => !t.completed))
+  }
+
   const doneCount = todos.filter((t) => t.completed).length
 
   return (
@@ -23,7 +55,7 @@ export default function Home() {
 
         {/* Add form */}
         <div className="mb-6">
-          <AddTodoForm />
+          <AddTodoForm onAdd={addTodo} />
         </div>
 
         {/* Todo list */}
@@ -53,33 +85,30 @@ export default function Home() {
                 className="flex items-center gap-3 rounded-xl border border-zinc-100 bg-white px-4 py-3 shadow-sm transition hover:border-zinc-200 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700"
               >
                 {/* Toggle */}
-                <form action={toggleTodoAction}>
-                  <input type="hidden" name="id" value={todo.id} />
-                  <button
-                    type="submit"
-                    aria-label={todo.completed ? '완료 취소' : '완료 처리'}
-                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition"
-                    style={{
-                      borderColor: todo.completed ? '#8b5cf6' : '#d1d5db',
-                      backgroundColor: todo.completed ? '#8b5cf6' : 'transparent',
-                    }}
-                  >
-                    {todo.completed && (
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="h-3 w-3 text-white"
-                        viewBox="0 0 20 20"
-                        fill="currentColor"
-                      >
-                        <path
-                          fillRule="evenodd"
-                          d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                          clipRule="evenodd"
-                        />
-                      </svg>
-                    )}
-                  </button>
-                </form>
+                <button
+                  onClick={() => toggleTodo(todo.id)}
+                  aria-label={todo.completed ? '완료 취소' : '완료 처리'}
+                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition"
+                  style={{
+                    borderColor: todo.completed ? '#8b5cf6' : '#d1d5db',
+                    backgroundColor: todo.completed ? '#8b5cf6' : 'transparent',
+                  }}
+                >
+                  {todo.completed && (
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-3 w-3 text-white"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                  )}
+                </button>
 
                 {/* Text */}
                 <span
@@ -93,27 +122,24 @@ export default function Home() {
                 </span>
 
                 {/* Delete */}
-                <form action={deleteTodoAction}>
-                  <input type="hidden" name="id" value={todo.id} />
-                  <button
-                    type="submit"
-                    aria-label="삭제"
-                    className="flex h-7 w-7 items-center justify-center rounded-lg text-zinc-300 transition hover:bg-red-50 hover:text-red-500 dark:text-zinc-600 dark:hover:bg-red-950 dark:hover:text-red-400"
+                <button
+                  onClick={() => deleteTodo(todo.id)}
+                  aria-label="삭제"
+                  className="flex h-7 w-7 items-center justify-center rounded-lg text-zinc-300 transition hover:bg-red-50 hover:text-red-500 dark:text-zinc-600 dark:hover:bg-red-950 dark:hover:text-red-400"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="h-4 w-4"
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
                   >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="h-4 w-4"
-                      viewBox="0 0 20 20"
-                      fill="currentColor"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                  </button>
-                </form>
+                    <path
+                      fillRule="evenodd"
+                      d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                </button>
               </li>
             ))}
           </ul>
@@ -122,24 +148,12 @@ export default function Home() {
         {/* Clear completed */}
         {doneCount > 0 && (
           <div className="mt-4 flex justify-end">
-            <form
-              action={async () => {
-                'use server'
-                const { getTodos: getAll, deleteTodo: del } = await import('@/lib/todos')
-                const { revalidatePath } = await import('next/cache')
-                getAll()
-                  .filter((t) => t.completed)
-                  .forEach((t) => del(t.id))
-                revalidatePath('/')
-              }}
+            <button
+              onClick={clearCompleted}
+              className="text-xs text-zinc-400 underline-offset-2 transition hover:text-red-500 hover:underline dark:text-zinc-600 dark:hover:text-red-400"
             >
-              <button
-                type="submit"
-                className="text-xs text-zinc-400 underline-offset-2 transition hover:text-red-500 hover:underline dark:text-zinc-600 dark:hover:text-red-400"
-              >
-                완료된 항목 모두 삭제
-              </button>
-            </form>
+              완료된 항목 모두 삭제
+            </button>
           </div>
         )}
       </div>

@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install:*)",
+      "Bash(npm run:*)",
+      "Bash(curl -LsSf https://astral.sh/uv/install.sh)",
+      "Bash(sh)",
+      "Bash(uv:*)",
+      "Bash(gcloud --version)",
+      "Read(//c/Users/jihyun/AppData/Local/Google/**)",
+      "Read(//c/Program Files \\(x86\\)/Google/**)",
+      "Bash(xargs grep *)",
+      "Bash(gcloud config set project *)",
+      "Bash(gcloud services enable *)",
+      "Bash(cmd.exe /c \"gcloud --version\")",
+      "Bash(powershell.exe -Command \"gcloud --version\")",
+      "Bash(cmd.exe *)"
+    ]
+  }
+}
